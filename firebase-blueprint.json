@@ -1,0 +1,218 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile with gamification stats and carbon footprint goals",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name of the pilot"
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified email address of the authenticated user"
+        },
+        "avatar": {
+          "type": "string",
+          "description": "Profile picture URL"
+        },
+        "level": {
+          "type": "integer",
+          "description": "Current pilot rank level (1-100)"
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Current XP allocated towards the next level threshold"
+        },
+        "streak": {
+          "type": "integer",
+          "description": "Daily active sustainability streak"
+        },
+        "points": {
+          "type": "integer",
+          "description": "Current amount of redeemable Eco-Points"
+        },
+        "joinedDate": {
+          "type": "string",
+          "description": "ISO date string or local date when the user first logged in"
+        },
+        "monthlyFootprintTarget": {
+          "type": "integer",
+          "description": "Monthly footprint carbon budget limit in kg CO2"
+        }
+      },
+      "required": ["email", "level", "xp", "streak", "points"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Recorded daily emission logs with carbon calculation outcome",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique log record ID"
+        },
+        "date": {
+          "type": "string",
+          "description": "Log occurrence date in YYYY-MM-DD format"
+        },
+        "category": {
+          "type": "string",
+          "description": "Emission type category (e.g. transportation, food, energy, shopping)"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed log descriptor"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Raw resource numeric unit logged"
+        },
+        "carbonEmission": {
+          "type": "number",
+          "description": "Calculated value in kg CO2 emitted"
+        }
+      },
+      "required": ["id", "date", "category", "description", "amount", "carbonEmission"]
+    },
+    "Mission": {
+      "title": "Mission",
+      "description": "Weekly emission actions/missions tracked for goals",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique mission ID"
+        },
+        "title": {
+          "type": "string",
+          "description": "Headline requirement of the mission"
+        },
+        "description": {
+          "type": "string",
+          "description": "Fleshed out explanation of the environmental mission"
+        },
+        "category": {
+          "type": "string",
+          "description": "Mission core category relation"
+        },
+        "xpReward": {
+          "type": "integer",
+          "description": "XP allocation rewarded upon completion"
+        },
+        "pointsReward": {
+          "type": "integer",
+          "description": "Eco-points rewarded upon completion"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the mission has been finished"
+        },
+        "targetAmount": {
+          "type": "number",
+          "description": "Goal quantity threshold for completion"
+        },
+        "currentAmount": {
+          "type": "number",
+          "description": "Current quantified aggregate action units logged"
+        },
+        "unit": {
+          "type": "string",
+          "description": "Target metric unit"
+        }
+      },
+      "required": ["id", "title", "description", "category", "xpReward", "pointsReward", "completed", "targetAmount", "currentAmount", "unit"]
+    },
+    "Badge": {
+      "title": "Badge",
+      "description": "Badges representing carbon-cutting accomplishments",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique badge category reference"
+        },
+        "title": {
+          "type": "string",
+          "description": "Badge design title"
+        },
+        "description": {
+          "type": "string",
+          "description": "Unlocking credentials detail description"
+        },
+        "icon": {
+          "type": "string",
+          "description": "Emoji, character, or link styling icon"
+        },
+        "category": {
+          "type": "string",
+          "description": "Locked state or trigger classification mapping"
+        },
+        "unlockedAt": {
+          "type": "string",
+          "description": "Optional ISO date formatted timestamp when the user unlocked the badge"
+        }
+      },
+      "required": ["id", "title", "description", "icon", "category"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Leaderboard participant summaries without PII exposure",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Pilot display name"
+        },
+        "avatar": {
+          "type": "string",
+          "description": "Profile picture URL"
+        },
+        "level": {
+          "type": "integer",
+          "description": "User ranking level"
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Current XP progress"
+        },
+        "streak": {
+          "type": "integer",
+          "description": "Active streak"
+        },
+        "points": {
+          "type": "integer",
+          "description": "Redeemable points scale"
+        },
+        "primaryBadge": {
+          "type": "string",
+          "description": "Selected primary badge string"
+        }
+      },
+      "required": ["name", "avatar", "level", "xp", "streak", "points"]
+    }
+  },
+  "firestore": {
+    "/profiles/{profileId}": {
+      "schema": "PublicProfile",
+      "description": "Public profile indices mapped directly to safe leaderboard search feeds"
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Base profiles storing aggregate statistics and settings for individual pilots"
+    },
+    "/users/{userId}/logs/{logId}": {
+      "schema": "ActivityLog",
+      "description": "Emissions logs representing unique calculated activities"
+    },
+    "/users/{userId}/missions/{missionId}": {
+      "schema": "Mission",
+      "description": "Missions tracked for the particular pilot"
+    },
+    "/users/{userId}/badges/{badgeId}": {
+      "schema": "Badge",
+      "description": "CarbonPilot status badges earned by the member"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- PUBLIC PROFILE RULES ---
+    match /profiles/{profileId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == profileId
+        && request.resource.data.keys().hasAll(['name', 'avatar', 'level', 'xp', 'streak', 'points'])
+        && request.resource.data.name is string
+        && request.resource.data.avatar is string
+        && request.resource.data.level is int
+        && request.resource.data.xp is int
+        && request.resource.data.streak is int
+        && request.resource.data.points is int
+        && (!request.resource.data.keys().hasAny(['primaryBadge']) || request.resource.data.primaryBadge is string);
+      allow delete: if isSignedIn() && request.auth.uid == profileId;
+    }
+
+    // --- USER PROFILE RULES ---
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) 
+        && request.resource.data.keys().hasAll(['email', 'level', 'xp', 'streak', 'points'])
+        && request.resource.data.email is string
+        && request.resource.data.level is int
+        && request.resource.data.xp is int
+        && request.resource.data.streak is int
+        && request.resource.data.points is int
+        && (!request.resource.data.keys().hasAny(['role']) || request.resource.data.role == 'admin' || request.resource.data.role == 'user');
+      allow update: if isOwner(userId)
+        && request.resource.data.email == resource.data.email // email is immutable
+        && (!request.resource.data.keys().hasAny(['role']) || request.resource.data.role == 'admin' || request.resource.data.role == 'user');
+      allow delete: if isOwner(userId);
+
+      // --- LOGS RULES ---
+      match /logs/{logId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasAll(['id', 'date', 'category', 'description', 'amount', 'carbonEmission'])
+          && request.resource.data.id is string
+          && request.resource.data.date is string
+          && request.resource.data.category is string
+          && request.resource.data.description is string
+          && request.resource.data.amount is number
+          && request.resource.data.carbonEmission is number;
+        allow delete: if isOwner(userId);
+      }
+
+      // --- MISSIONS RULES ---
+      match /missions/{missionId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasAll(['id', 'title', 'description', 'category', 'xpReward', 'pointsReward', 'completed', 'targetAmount', 'currentAmount', 'unit'])
+          && request.resource.data.id is string
+          && request.resource.data.title is string
+          && request.resource.data.completed is bool;
+        allow delete: if isOwner(userId);
+      }
+
+      // --- BADGES RULES ---
+      match /badges/{badgeId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasAll(['id', 'title', 'description', 'icon', 'category'])
+          && request.resource.data.id is string
+          && request.resource.data.title is string;
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "CarbonPilot AI",
+  "description": "Small Actions. Big Impact. A premium, hackathon-winning AI carbon footprint platform that helps users calculate, simulate, track, and reduce their carbon footprints.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
